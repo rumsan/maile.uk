@@ -1,4 +1,4 @@
-import type { EmailDetail, PaginatedEmails, RemoteWebhook } from '@maile/shared'
+import type { EmailDetail, InboxProtectionStatus, PaginatedEmails, RemoteWebhook } from '@maile/shared'
 import { getToken } from './auth'
 
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8787'
@@ -17,6 +17,9 @@ async function request<T>(path: string, address?: string, init?: RequestInit): P
 export const api = {
   listEmails: (address: string, page = 1, pageSize = 20, unread = false) =>
     request<PaginatedEmails>(`/inbox/${address}?page=${page}&pageSize=${pageSize}&unread=${unread}`, address),
+
+  getInboxSettings: (address: string) =>
+    request<InboxProtectionStatus>(`/inbox/${address}/settings`, address),
 
   getEmail: (address: string, id: string) =>
     request<EmailDetail>(`/inbox/${address}/${id}`, address),

@@ -67,6 +67,12 @@ export interface InboxSettings {
   inboxExpiryAt: number | null
 }
 
+export interface InboxProtectionStatus {
+  passwordProtected: boolean
+  passwordExpiresAt: number | null
+  inboxExpiryAt: number | null
+}
+
 export interface ResolvedSettings {
   emailTtlHours: number
   passwordTtlHours: number

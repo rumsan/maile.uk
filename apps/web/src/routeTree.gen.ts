@@ -9,11 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BoxAddressRouteImport } from './routes/box/$address'
 import { Route as BoxAddressIndexRouteImport } from './routes/box/$address.index'
 import { Route as BoxAddressWebhooksRouteImport } from './routes/box/$address.webhooks'
+import { Route as BoxAddressSettingsRouteImport } from './routes/box/$address.settings'
 
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -34,45 +41,77 @@ const BoxAddressWebhooksRoute = BoxAddressWebhooksRouteImport.update({
   path: '/webhooks',
   getParentRoute: () => BoxAddressRoute,
 } as any)
+const BoxAddressSettingsRoute = BoxAddressSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => BoxAddressRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/terms': typeof TermsRoute
   '/box/$address': typeof BoxAddressRouteWithChildren
+  '/box/$address/settings': typeof BoxAddressSettingsRoute
   '/box/$address/webhooks': typeof BoxAddressWebhooksRoute
   '/box/$address/': typeof BoxAddressIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/terms': typeof TermsRoute
+  '/box/$address/settings': typeof BoxAddressSettingsRoute
   '/box/$address/webhooks': typeof BoxAddressWebhooksRoute
   '/box/$address': typeof BoxAddressIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/terms': typeof TermsRoute
   '/box/$address': typeof BoxAddressRouteWithChildren
+  '/box/$address/settings': typeof BoxAddressSettingsRoute
   '/box/$address/webhooks': typeof BoxAddressWebhooksRoute
   '/box/$address/': typeof BoxAddressIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/box/$address' | '/box/$address/webhooks' | '/box/$address/'
+  fullPaths:
+    | '/'
+    | '/terms'
+    | '/box/$address'
+    | '/box/$address/settings'
+    | '/box/$address/webhooks'
+    | '/box/$address/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/box/$address/webhooks' | '/box/$address'
+  to:
+    | '/'
+    | '/terms'
+    | '/box/$address/settings'
+    | '/box/$address/webhooks'
+    | '/box/$address'
   id:
     | '__root__'
     | '/'
+    | '/terms'
     | '/box/$address'
+    | '/box/$address/settings'
     | '/box/$address/webhooks'
     | '/box/$address/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  TermsRoute: typeof TermsRoute
   BoxAddressRoute: typeof BoxAddressRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -101,15 +140,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BoxAddressWebhooksRouteImport
       parentRoute: typeof BoxAddressRoute
     }
+    '/box/$address/settings': {
+      id: '/box/$address/settings'
+      path: '/settings'
+      fullPath: '/box/$address/settings'
+      preLoaderRoute: typeof BoxAddressSettingsRouteImport
+      parentRoute: typeof BoxAddressRoute
+    }
   }
 }
 
 interface BoxAddressRouteChildren {
+  BoxAddressSettingsRoute: typeof BoxAddressSettingsRoute
   BoxAddressWebhooksRoute: typeof BoxAddressWebhooksRoute
   BoxAddressIndexRoute: typeof BoxAddressIndexRoute
 }
 
 const BoxAddressRouteChildren: BoxAddressRouteChildren = {
+  BoxAddressSettingsRoute: BoxAddressSettingsRoute,
   BoxAddressWebhooksRoute: BoxAddressWebhooksRoute,
   BoxAddressIndexRoute: BoxAddressIndexRoute,
 }
@@ -120,6 +168,7 @@ const BoxAddressRouteWithChildren = BoxAddressRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  TermsRoute: TermsRoute,
   BoxAddressRoute: BoxAddressRouteWithChildren,
 }
 export const routeTree = rootRouteImport

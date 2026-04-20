@@ -9,13 +9,25 @@ import { fireLocalWebhooks } from '../../lib/local-webhooks'
 import { EmailList } from '../../components/EmailList'
 import { EmailDetail } from '../../components/EmailDetail'
 import { PasswordDialog } from '../../components/PasswordDialog'
-import { Badge } from '@workspace/ui/components/badge'
-import { Switch } from '@workspace/ui/components/switch'
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '../../components/resizable'
+import { Separator } from '@workspace/ui/components/separator'
+import { cn } from '@workspace/ui/lib/utils'
 import type { Email } from '@maile/shared'
 
 export const Route = createFileRoute('/box/$address/')({ component: InboxPage })
 
 const RECENT_KEY = 'maile_recent'
+
+function useIsSmallScreen() {
+  const [isSmall, setIsSmall] = useState(false)
+  useEffect(() => {
+    const check = () => setIsSmall(window.innerWidth <= 768)
+    window.addEventListener('resize', check)
+    check()
+    return () => window.removeEventListener('resize', check)
+  }, [])
+  return isSmall
+}
 
 function InboxPage() {
   const { address } = Route.useParams()
@@ -24,6 +36,7 @@ function InboxPage() {
   const [tab, setTab] = useState<'all' | 'unread'>('all')
   const [chimeEnabled, setChimeEnabled] = useState(false)
   const [needsPassword, setNeedsPassword] = useState(false)
+  const isSmall = useIsSmallScreen()
 
   useEffect(() => {
     try {
@@ -34,8 +47,8 @@ function InboxPage() {
   }, [address])
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['inbox', fullAddress, tab],
-    queryFn: () => api.listEmails(fullAddress, 1, 50, tab === 'unread'),
+    queryKey: ['inbox', fullAddress],
+    queryFn: () => api.listEmails(fullAddress, 1, 50, false),
     retry: false,
   })
 
@@ -48,6 +61,7 @@ function InboxPage() {
 
   const onNewEmail = useCallback(
     (email: Email) => {
+      refetch()
       if (chimeEnabled) playChime()
       fireLocalWebhooks(fullAddress, {
         id: email.id,
@@ -58,13 +72,14 @@ function InboxPage() {
         inbox: email.inbox,
       })
     },
-    [fullAddress, chimeEnabled],
+    [fullAddress, chimeEnabled, refetch],
   )
 
   useInboxSSE({ address: fullAddress, onNewEmail, enabled: !needsPassword })
 
   const emailList = data?.emails ?? []
-  const unreadCount = emailList.filter((e) => !e.read).length
+  const unreadEmails = emailList.filter((e) => !e.read)
+  const displayList = tab === 'unread' ? unreadEmails : emailList
 
   function handleVerified(token: string) {
     setToken(fullAddress, token)
@@ -72,56 +87,69 @@ function InboxPage() {
     refetch()
   }
 
+  const showList = !isSmall || !selectedId
+  const showDetail = !isSmall || !!selectedId
+
   return (
     <>
-      <PasswordDialog
-        address={fullAddress}
-        open={needsPassword}
-        onVerified={handleVerified}
-      />
+      <PasswordDialog address={fullAddress} open={needsPassword} onVerified={handleVerified} />
 
-      <div className="flex h-full">
-        <div className="w-72 border-r flex flex-col shrink-0">
-          <div className="px-4 py-3 border-b flex items-center justify-between">
-            <div className="flex gap-3">
-              <button
-                onClick={() => setTab('all')}
-                className={`text-sm ${tab === 'all' ? 'font-semibold' : 'text-muted-foreground'}`}
-              >
-                All mail
-              </button>
-              <button
-                onClick={() => setTab('unread')}
-                className={`text-sm flex items-center gap-1 ${tab === 'unread' ? 'font-semibold' : 'text-muted-foreground'}`}
-              >
-                Unread
-                {unreadCount > 0 && <Badge variant="secondary" className="text-xs px-1.5 py-0">{unreadCount}</Badge>}
-              </button>
+      <ResizablePanelGroup direction="horizontal" className="h-full">
+        {showList && (
+          <ResizablePanel defaultSize={35} minSize={25}>
+            <div className="flex h-full flex-col">
+              <div className="flex h-[52px] items-center px-4">
+                <h1 className="text-xl font-bold">Inbox</h1>
+                <div className="ml-auto flex items-center gap-1 rounded-lg bg-muted p-1">
+                  <button
+                    onClick={() => setTab('all')}
+                    className={cn(
+                      'rounded-md px-2 py-1 text-sm font-medium transition-colors',
+                      tab === 'all'
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    All mail
+                  </button>
+                  <button
+                    onClick={() => setTab('unread')}
+                    className={cn(
+                      'rounded-md px-2 py-1 text-sm font-medium transition-colors',
+                      tab === 'unread'
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    Unread
+                  </button>
+                </div>
+              </div>
+              <Separator />
+              <EmailList
+                emails={displayList}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+                isLoading={isLoading}
+              />
             </div>
-          </div>
-          <EmailList
-            emails={emailList}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
-            isLoading={isLoading}
-          />
-          <div className="px-4 py-3 border-t flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">Play Chime</span>
-            <Switch checked={chimeEnabled} onCheckedChange={setChimeEnabled} />
-          </div>
-        </div>
+          </ResizablePanel>
+        )}
 
-        <div className="flex-1 overflow-auto">
-          {selectedId ? (
-            <EmailDetail address={fullAddress} emailId={selectedId} />
-          ) : (
-            <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-2">
-              <p className="text-sm">Send mail to this address</p>
-              <p className="font-medium text-foreground">{fullAddress}</p>
-            </div>
-          )}
-        </div>
-      </div>
+        {!isSmall && <ResizableHandle />}
+
+        {showDetail && (
+          <ResizablePanel defaultSize={65}>
+            <EmailDetail
+              address={fullAddress}
+              emailId={selectedId}
+              chimeEnabled={chimeEnabled}
+              onChimeChange={setChimeEnabled}
+              onBack={isSmall ? () => setSelectedId(null) : undefined}
+            />
+          </ResizablePanel>
+        )}
+      </ResizablePanelGroup>
     </>
   )
 }

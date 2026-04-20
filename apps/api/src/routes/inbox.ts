@@ -36,6 +36,28 @@ inbox.get('/:address', async (c) => {
   return c.json({ emails: rows, total: countResult[0]?.count ?? 0, page, pageSize })
 })
 
+inbox.get('/:address/settings', async (c) => {
+  const db = createDb(c.env.EMAIL_DB)
+  const address = c.req.param('address').toLowerCase()
+
+  const [row] = await db
+    .select({
+      passwordHash: inboxSettings.passwordHash,
+      passwordExpiresAt: inboxSettings.passwordExpiresAt,
+      inboxExpiryAt: inboxSettings.inboxExpiryAt,
+    })
+    .from(inboxSettings)
+    .where(eq(inboxSettings.inbox, address))
+
+  const passwordActive = !!row?.passwordHash && (!row.passwordExpiresAt || row.passwordExpiresAt > Date.now())
+
+  return c.json({
+    passwordProtected: passwordActive,
+    passwordExpiresAt: passwordActive ? (row?.passwordExpiresAt ?? null) : null,
+    inboxExpiryAt: row?.inboxExpiryAt ?? null,
+  })
+})
+
 inbox.get('/:address/:id', async (c) => {
   const db = createDb(c.env.EMAIL_DB)
   const { address, id } = c.req.param()
