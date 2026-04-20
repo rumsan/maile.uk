@@ -1,34 +1,34 @@
-import { createFileRoute, useNavigate, Link } from '@tanstack/react-router'
-import { useState, useEffect } from 'react'
-import { Button } from '@workspace/ui/components/button'
-import { Input } from '@workspace/ui/components/input'
-import { Inbox, SearchIcon, Heart } from 'lucide-react'
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router"
+import { useState, useEffect } from "react"
+import { Button } from "@workspace/ui/components/button"
+import { Input } from "@workspace/ui/components/input"
+import { Inbox, SearchIcon, Heart } from "lucide-react"
 
-export const Route = createFileRoute('/')({ component: LandingPage })
+export const Route = createFileRoute("/")({ component: LandingPage })
 
-const RECENT_KEY = 'maile_recent'
+const RECENT_KEY = "maile_recent"
 
 function LandingPage() {
-  const [address, setAddress] = useState('')
+  const [address, setAddress] = useState("")
   const [recent, setRecent] = useState<string[]>([])
   const navigate = useNavigate()
 
   useEffect(() => {
     try {
-      setRecent(JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]'))
+      setRecent(JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]"))
     } catch {}
   }, [])
 
   function go(addr: string) {
     const clean = addr.trim().toLowerCase()
     if (!clean) return
-    const inbox = clean.includes('@') ? clean.split('@')[0] : clean
+    const inbox = clean.includes("@") ? clean.split("@")[0] : clean
     const updated = [inbox, ...recent.filter((a) => a !== inbox)].slice(0, 5)
     setRecent(updated)
     try {
       localStorage.setItem(RECENT_KEY, JSON.stringify(updated))
     } catch {}
-    navigate({ to: '/box/$address', params: { address: inbox } })
+    navigate({ to: "/box/$address", params: { address: inbox } })
   }
 
   return (
@@ -42,11 +42,18 @@ function LandingPage() {
             Disposable email addresses for developers.
           </p>
 
-          <div className="mt-7 sm:mt-12 mx-auto max-w-xl relative">
-            <form onSubmit={(e) => { e.preventDefault(); go(address) }}>
-              <div className="relative z-10 flex space-x-3 p-3 border bg-background rounded-lg shadow-lg">
+          <div className="relative mx-auto mt-7 max-w-xl sm:mt-12">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                go(address)
+              }}
+            >
+              <div className="relative z-10 flex space-x-3 rounded-lg border bg-background p-3 shadow-lg">
                 <div className="flex-[1_0_0%]">
-                  <label htmlFor="mailbox" className="sr-only">Enter Mailbox...</label>
+                  <label htmlFor="mailbox" className="sr-only">
+                    Enter Mailbox...
+                  </label>
                   <Input
                     id="mailbox"
                     className="h-full"
@@ -64,25 +71,40 @@ function LandingPage() {
             </form>
 
             {/* Orange SVG decoration */}
-            <div className="hidden md:block absolute top-0 end-0 -translate-y-12 translate-x-10">
+            <div className="absolute end-0 top-0 hidden translate-x-10 -translate-y-12 md:block">
               <svg
-                className="w-16 h-auto text-orange-500"
+                className="h-auto w-16 text-orange-500"
                 width={121}
                 height={135}
                 viewBox="0 0 121 135"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
-                <path d="M5 16.4754C11.7688 27.4499 21.2452 57.3224 5 89.0164" stroke="currentColor" strokeWidth={10} strokeLinecap="round" />
-                <path d="M33.6761 112.104C44.6984 98.1239 74.2618 57.6776 83.4821 5" stroke="currentColor" strokeWidth={10} strokeLinecap="round" />
-                <path d="M50.5525 130C68.2064 127.495 110.731 117.541 116 78.0874" stroke="currentColor" strokeWidth={10} strokeLinecap="round" />
+                <path
+                  d="M5 16.4754C11.7688 27.4499 21.2452 57.3224 5 89.0164"
+                  stroke="currentColor"
+                  strokeWidth={10}
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M33.6761 112.104C44.6984 98.1239 74.2618 57.6776 83.4821 5"
+                  stroke="currentColor"
+                  strokeWidth={10}
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M50.5525 130C68.2064 127.495 110.731 117.541 116 78.0874"
+                  stroke="currentColor"
+                  strokeWidth={10}
+                  strokeLinecap="round"
+                />
               </svg>
             </div>
 
             {/* Cyan SVG decoration */}
-            <div className="hidden md:block absolute bottom-0 start-0 translate-y-10 -translate-x-32">
+            <div className="absolute start-0 bottom-0 hidden -translate-x-32 translate-y-10 md:block">
               <svg
-                className="w-40 h-auto text-cyan-500"
+                className="h-auto w-40 text-cyan-500"
                 width={347}
                 height={188}
                 viewBox="0 0 347 188"
@@ -101,10 +123,10 @@ function LandingPage() {
 
           {/* Recent mailboxes */}
           {recent.length > 0 && (
-            <div className="fixed bottom-40 left-0 right-0 gap-4 flex flex-wrap justify-center text-gray-500">
+            <div className="fixed right-0 bottom-40 left-0 flex flex-wrap justify-center gap-4 text-gray-500">
               {recent.map((box) => (
                 <Button variant="outline" key={box} onClick={() => go(box)}>
-                  <Inbox className="flex-shrink-0 w-3 h-auto mr-2" />
+                  <Inbox className="mr-2 h-auto w-3 flex-shrink-0" />
                   {`${box}@maile.uk`}
                 </Button>
               ))}
@@ -112,10 +134,10 @@ function LandingPage() {
           )}
 
           {/* Disclaimer */}
-          <div className="fixed bottom-24 left-0 right-0 text-center text-xs text-gray-500 mx-auto px-4">
-            Maile.uk is temporary and disposable email mailbox. It is open and can be accessed by anyone. Please DO NOT send any secrets or
-            sensitive data.{' '}
-            <br />
+          <div className="fixed right-0 bottom-24 left-0 mx-auto px-4 text-center text-xs text-gray-500">
+            Maile.uk is temporary and disposable email mailbox. It is open and
+            can be accessed by anyone. Please DO NOT send any secrets or
+            sensitive data. <br />
             By checking mailbox, you agree our&nbsp;
             <Link to="/terms" className="underline">
               Terms and Conditions
@@ -123,8 +145,13 @@ function LandingPage() {
           </div>
 
           {/* Footer */}
-          <div className="fixed bottom-0 left-0 right-0 text-center py-4 pb-5">
-            <a href="https://rumsan.com" target="_blank" rel="noopener noreferrer" className="border rounded-md p-2 inline-flex items-center justify-center gap-2 hover:bg-muted transition-colors text-xs text-muted-foreground hover:text-foreground">
+          <div className="fixed right-0 bottom-0 left-0 py-4 pb-5 text-center">
+            <a
+              href="https://rumsan.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-md border p-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
               <span>Made with</span>
               <Heart className="h-4 w-4 fill-red-500 text-red-500" />
               <span>by rumsan.com</span>
