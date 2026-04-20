@@ -7,4 +7,5 @@ export type Env = {
   R2_PUBLIC_URL: string
   CORS_ORIGIN: string
   ADMIN_PASSWORD: string
+  ENABLE_DEV_ROUTES: string
 }

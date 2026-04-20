@@ -12,8 +12,9 @@ send_email = [{ name = "incoming" }]
 EMAIL_TTL_HOURS = "8"
 PASSWORD_TTL_HOURS = "1"
 EMAIL_COUNT_CAP = "50"
-CORS_ORIGIN = "http://localhost:3000"
-R2_PUBLIC_URL = "http://localhost:8787/__r2"
+CORS_ORIGIN = "http://localhost:3001"
+R2_PUBLIC_URL = "http://localhost:8787/__r2/maile-emails-local"
+ENABLE_DEV_ROUTES = "true"
 
 [[d1_databases]]
 binding = "EMAIL_DB"

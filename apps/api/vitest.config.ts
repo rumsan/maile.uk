@@ -16,6 +16,7 @@ export default defineWorkersConfig({
             CORS_ORIGIN: 'http://localhost:3000',
             R2_PUBLIC_URL: 'http://localhost',
             ADMIN_PASSWORD: 'test-admin-password',
+            ENABLE_DEV_ROUTES: 'false',
           },
         },
       },

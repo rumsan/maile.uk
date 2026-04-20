@@ -21,7 +21,8 @@ function LandingPage() {
   function go(addr: string) {
     const clean = addr.trim().toLowerCase()
     if (!clean) return
-    navigate({ to: '/box/$address', params: { address: clean } })
+    const inbox = clean.includes('@') ? clean.split('@')[0] : clean
+    navigate({ to: '/box/$address', params: { address: inbox } })
   }
 
   const examples = ['santosh', 'muse', 'baal', 'chatty', 'contact']

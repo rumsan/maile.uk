@@ -14,7 +14,7 @@ function BoxLayout() {
         <div className="p-4 border-b">
           <Link to="/" className="text-lg font-bold">maile</Link>
         </div>
-        <div className="p-3 text-xs text-muted-foreground truncate">{address}</div>
+        <div className="p-3 text-xs text-muted-foreground truncate">{address}@maile.uk</div>
         <nav className="flex flex-col gap-1 px-2">
           <Link
             to="/box/$address"

@@ -8,5 +8,6 @@ declare module 'cloudflare:test' {
     CORS_ORIGIN: string
     R2_PUBLIC_URL: string
     ADMIN_PASSWORD: string
+    ENABLE_DEV_ROUTES: string
   }
 }

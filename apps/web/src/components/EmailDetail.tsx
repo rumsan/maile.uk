@@ -72,7 +72,7 @@ export function EmailDetail({ address, emailId }: Props) {
         )}
       </div>
 
-      {email.attachments.length > 0 && (
+      {email.attachments?.length > 0 && (
         <div className="px-6 py-3 border-t">
           <p className="text-xs text-muted-foreground mb-2">Attachments</p>
           <div className="flex flex-wrap gap-2">

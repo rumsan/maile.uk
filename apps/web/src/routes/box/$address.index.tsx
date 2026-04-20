@@ -19,6 +19,7 @@ const RECENT_KEY = 'maile_recent'
 
 function InboxPage() {
   const { address } = Route.useParams()
+  const fullAddress = `${address}@maile.uk`
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [tab, setTab] = useState<'all' | 'unread'>('all')
   const [chimeEnabled, setChimeEnabled] = useState(false)
@@ -33,22 +34,22 @@ function InboxPage() {
   }, [address])
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['inbox', address, tab],
-    queryFn: () => api.listEmails(address, 1, 50, tab === 'unread'),
+    queryKey: ['inbox', fullAddress, tab],
+    queryFn: () => api.listEmails(fullAddress, 1, 50, tab === 'unread'),
     retry: false,
   })
 
   useEffect(() => {
     if (error && (error as any).status === 401) {
-      clearToken(address)
+      clearToken(fullAddress)
       setNeedsPassword(true)
     }
-  }, [error, address])
+  }, [error, fullAddress])
 
   const onNewEmail = useCallback(
     (email: Email) => {
       if (chimeEnabled) playChime()
-      fireLocalWebhooks(address, {
+      fireLocalWebhooks(fullAddress, {
         id: email.id,
         from: email.fromAddress,
         to: email.toAddress,
@@ -57,16 +58,16 @@ function InboxPage() {
         inbox: email.inbox,
       })
     },
-    [address, chimeEnabled],
+    [fullAddress, chimeEnabled],
   )
 
-  useInboxSSE({ address, onNewEmail, enabled: !needsPassword })
+  useInboxSSE({ address: fullAddress, onNewEmail, enabled: !needsPassword })
 
   const emailList = data?.emails ?? []
   const unreadCount = emailList.filter((e) => !e.read).length
 
   function handleVerified(token: string) {
-    setToken(address, token)
+    setToken(fullAddress, token)
     setNeedsPassword(false)
     refetch()
   }
@@ -74,7 +75,7 @@ function InboxPage() {
   return (
     <>
       <PasswordDialog
-        address={address}
+        address={fullAddress}
         open={needsPassword}
         onVerified={handleVerified}
       />
@@ -112,11 +113,11 @@ function InboxPage() {
 
         <div className="flex-1 overflow-auto">
           {selectedId ? (
-            <EmailDetail address={address} emailId={selectedId} />
+            <EmailDetail address={fullAddress} emailId={selectedId} />
           ) : (
             <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-2">
               <p className="text-sm">Send mail to this address</p>
-              <p className="font-medium text-foreground">{address}</p>
+              <p className="font-medium text-foreground">{fullAddress}</p>
             </div>
           )}
         </div>

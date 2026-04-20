@@ -1,18 +1,15 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { nanoid } from 'nanoid'
-import { eq, asc, inArray } from 'drizzle-orm'
 import { createDb } from './db'
-import { emails } from './db/schema'
 import { inbox } from './routes/inbox'
 import { webhooks } from './routes/webhooks'
 import { stream } from './routes/stream'
 import { admin } from './routes/admin'
-import { parseAndStore } from './lib/email-parser'
-import { deleteEmailFiles } from './lib/cleanup'
+import { dev } from './routes/dev'
 import { fireRemoteWebhooks } from './lib/webhooks'
-import { getSettings } from './lib/settings'
+import { processIncomingEmail } from './lib/process-email'
 import { runCleanup } from './lib/cleanup'
+import { getSettings } from './lib/settings'
 import type { Env } from './types'
 
 const app = new Hono<{ Bindings: Env }>()
@@ -28,65 +25,35 @@ app.use('*', async (c, next) => {
 
 app.get('/health', (c) => c.json({ ok: true }))
 
+app.get('/__r2/:bucket/:key{.+}', async (c) => {
+  if (c.env.ENABLE_DEV_ROUTES !== 'true') return c.notFound()
+  const object = await c.env.EMAIL_BUCKET.get(c.req.param('key'))
+  if (!object) return c.notFound()
+  const headers = new Headers()
+  object.writeHttpMetadata(headers)
+  return new Response(object.body, { headers })
+})
+
 app.route('/inbox', inbox)
 app.route('/inbox', webhooks)
 app.route('/inbox', stream)
 app.route('/admin', admin)
+app.route('/admin/dev', dev)
 
 export default {
   fetch: app.fetch,
 
   async email(message: ForwardableEmailMessage, env: Env, ctx: ExecutionContext) {
-    const db = createDb(env.EMAIL_DB)
-    const id = nanoid()
-    const inboxAddress = message.to.toLowerCase()
-    const subject = message.headers.get('subject') ?? '(no subject)'
-    const now = Date.now()
-
-    const { htmlUrl, textUrl } = await parseAndStore(
-      message.raw,
-      id,
-      inboxAddress,
-      env.EMAIL_BUCKET,
-      env.R2_PUBLIC_URL,
-    )
-
-    await db.insert(emails).values({
-      id,
-      inbox: inboxAddress,
-      fromAddress: message.from,
-      toAddress: inboxAddress,
-      subject,
-      receivedAt: now,
-      size: message.rawSize ?? 0,
-      read: false,
-      r2Key: `${inboxAddress}/${id}`,
-      htmlUrl,
-      textUrl,
+    const { payload } = await processIncomingEmail(env, {
+      from: message.from,
+      to: message.to,
+      subject: message.headers.get('subject'),
+      raw: message.raw,
+      rawSize: message.rawSize ?? 0,
     })
 
-    const { emailCountCap } = await getSettings(db, env)
-    const allForInbox = await db
-      .select({ id: emails.id, r2Key: emails.r2Key })
-      .from(emails)
-      .where(eq(emails.inbox, inboxAddress))
-      .orderBy(asc(emails.receivedAt))
-
-    if (allForInbox.length > emailCountCap) {
-      const toDelete = allForInbox.slice(0, allForInbox.length - emailCountCap)
-      await deleteEmailFiles(env.EMAIL_BUCKET, toDelete)
-      await db.delete(emails).where(inArray(emails.id, toDelete.map((e) => e.id)))
-    }
-
     ctx.waitUntil(
-      fireRemoteWebhooks(db, inboxAddress, {
-        id,
-        from: message.from,
-        to: inboxAddress,
-        subject,
-        receivedAt: now,
-        inbox: inboxAddress,
-      }),
+      fireRemoteWebhooks(createDb(env.EMAIL_DB), message.to.toLowerCase(), payload),
     )
   },
 
