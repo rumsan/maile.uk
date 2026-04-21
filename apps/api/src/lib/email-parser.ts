@@ -18,7 +18,7 @@ export async function parseAndStore(
   const parser = new PostalMime()
   const parsed = await parser.parse(buffer)
 
-  await bucket.put(`${inbox}/${id}.eml`, buffer, {
+  await bucket.put(`emails/${inbox}/${id}.eml`, buffer, {
     httpMetadata: { contentType: 'message/rfc822' },
   })
 
@@ -26,17 +26,17 @@ export async function parseAndStore(
   let textUrl: string | null = null
 
   if (parsed.html) {
-    await bucket.put(`${inbox}/${id}.html`, parsed.html, {
+    await bucket.put(`emails/${inbox}/${id}.html`, parsed.html, {
       httpMetadata: { contentType: 'text/html; charset=utf-8' },
     })
-    htmlUrl = `${r2PublicUrl}/${inbox}/${id}.html`
+    htmlUrl = `${r2PublicUrl}/emails/${inbox}/${id}.html`
   }
 
   if (parsed.text) {
-    await bucket.put(`${inbox}/${id}.txt`, parsed.text, {
+    await bucket.put(`emails/${inbox}/${id}.txt`, parsed.text, {
       httpMetadata: { contentType: 'text/plain; charset=utf-8' },
     })
-    textUrl = `${r2PublicUrl}/${inbox}/${id}.txt`
+    textUrl = `${r2PublicUrl}/emails/${inbox}/${id}.txt`
   }
 
   return {

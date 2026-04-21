@@ -40,7 +40,7 @@ export async function processIncomingEmail(env: Env, input: IncomingEmailInput) 
     receivedAt: now,
     size: input.rawSize ?? 0,
     read: false,
-    r2Key: `${inboxAddress}/${id}`,
+    r2Key: `emails/${inboxAddress}/${id}`,
     htmlUrl,
     textUrl,
   })

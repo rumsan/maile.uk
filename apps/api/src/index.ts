@@ -16,7 +16,7 @@ const app = new Hono<{ Bindings: Env }>()
 
 app.use('*', async (c, next) => {
   return cors({
-    origin: c.env.CORS_ORIGIN,
+    origin: c.env.CORS_ORIGIN.split(',').map((o) => o.trim()),
     allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowHeaders: ['Content-Type', 'Authorization'],
     credentials: true,

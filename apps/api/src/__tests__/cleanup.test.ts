@@ -8,7 +8,7 @@ import type { ResolvedSettings } from '@maile/shared'
 const SETTINGS: ResolvedSettings = { emailTtlHours: 8, passwordTtlHours: 1, emailCountCap: 50 }
 
 function makeEmail(id: string, inbox: string, receivedAt: number) {
-  return { id, inbox, fromAddress: 'a@b.com', toAddress: inbox, subject: 'Hi', receivedAt, size: 100, read: false, r2Key: `${inbox}/${id}`, htmlUrl: null, textUrl: null }
+  return { id, inbox, fromAddress: 'a@b.com', toAddress: inbox, subject: 'Hi', receivedAt, size: 100, read: false, r2Key: `emails/${inbox}/${id}`, htmlUrl: null, textUrl: null }
 }
 
 describe('runCleanup', () => {

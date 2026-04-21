@@ -4,7 +4,7 @@ compatibility_date = "2025-04-20"
 compatibility_flags = ["nodejs_compat"]
 
 [triggers]
-crons = ["*/10 * * * *"]
+crons = ["0 */6 * * *"]
 
 [[send_email]]
 name = "incoming"
@@ -34,8 +34,8 @@ bucket_name = "maile-emails-local"
 EMAIL_TTL_HOURS = "8"
 PASSWORD_TTL_HOURS = "1"
 EMAIL_COUNT_CAP = "50"
-CORS_ORIGIN = "https://stage.maile.uk"
-R2_PUBLIC_URL = "https://r2-stage.maile.uk"
+CORS_ORIGIN = "https://stage.maile.uk,http://localhost:3001"
+R2_PUBLIC_URL = "https://assets-stage.maile.uk"
 ENABLE_DEV_ROUTES = "false"
 
 [[env.stage.d1_databases]]
@@ -46,7 +46,7 @@ migrations_dir = "src/db/migrations"
 
 [[env.stage.r2_buckets]]
 binding = "EMAIL_BUCKET"
-bucket_name = "maile-emails-stage"
+bucket_name = "maile-uk-stage"
 
 # --- Production ---
 [env.production]
@@ -55,7 +55,7 @@ EMAIL_TTL_HOURS = "8"
 PASSWORD_TTL_HOURS = "1"
 EMAIL_COUNT_CAP = "50"
 CORS_ORIGIN = "https://maile.uk"
-R2_PUBLIC_URL = "https://r2.maile.uk"
+R2_PUBLIC_URL = "https://assets.maile.uk"
 
 [[env.production.d1_databases]]
 binding = "EMAIL_DB"
@@ -65,4 +65,4 @@ migrations_dir = "src/db/migrations"
 
 [[env.production.r2_buckets]]
 binding = "EMAIL_BUCKET"
-bucket_name = "maile-emails"
+bucket_name = "maile-uk"
