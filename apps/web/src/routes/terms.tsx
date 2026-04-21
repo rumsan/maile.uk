@@ -4,6 +4,17 @@ import { ArrowLeft } from "lucide-react"
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
+  head: () => ({
+    meta: [
+      { title: "Terms and Conditions — maile.uk" },
+      {
+        name: "description",
+        content:
+          "Terms and conditions for using maile.uk disposable email service.",
+      },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
 })
 
 function TermsPage() {

@@ -5,7 +5,14 @@ import {
   useParams,
   useNavigate,
 } from "@tanstack/react-router"
-import { InboxIcon, Search, Settings, Webhook, Heart } from "lucide-react"
+import {
+  InboxIcon,
+  Search,
+  Settings,
+  Webhook,
+  Heart,
+  BookOpen,
+} from "lucide-react"
 import { useState } from "react"
 import { Separator } from "@workspace/ui/components/separator"
 import { Input } from "@workspace/ui/components/input"
@@ -18,6 +25,16 @@ import {
 
 export const Route = createFileRoute("/box/$address")({
   component: BoxLayout,
+  head: ({ params }) => ({
+    meta: [
+      { title: `${params.address}@maile.uk — maile.uk Inbox` },
+      {
+        name: "description",
+        content: `Read emails sent to ${params.address}@maile.uk. Free disposable inbox — no signup required.`,
+      },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
 })
 
 function BoxLayout() {
@@ -110,16 +127,27 @@ function BoxLayout() {
               </div>
               <Separator />
               <div className="px-2 py-3 text-center">
-                <a
-                  href="https://rumsan.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-md border p-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  <span>Made with</span>
-                  <Heart className="h-4 w-4 fill-red-500 text-red-500" />
-                  <span>by rumsan.com</span>
-                </a>
+                <div className="flex flex-col gap-1.5">
+                  <a
+                    href="https://docs.maile.uk"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1.5 rounded-md border p-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    <span>Documentation</span>
+                  </a>
+                  <a
+                    href="https://rumsan.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 rounded-md border p-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    <span>Made with</span>
+                    <Heart className="h-4 w-4 fill-red-500 text-red-500" />
+                    <span>by rumsan.com</span>
+                  </a>
+                </div>
               </div>
             </ResizablePanel>
 
