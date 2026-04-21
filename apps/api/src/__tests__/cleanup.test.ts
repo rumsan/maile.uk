@@ -23,7 +23,7 @@ describe('runCleanup', () => {
   it('deletes emails older than TTL', async () => {
     const old = Date.now() - 9 * 3_600_000
     const fresh = Date.now() - 1 * 3_600_000
-    await db.insert(emails).values([makeEmail('e1', 'a@maile.uk', old), makeEmail('e2', 'a@maile.uk', fresh)])
+    await db.insert(emails).values([makeEmail('e1', 'a@maile.uk', old), { ...makeEmail('e2', 'a@maile.uk', fresh), read: true }])
 
     await runCleanup(db, env.EMAIL_BUCKET as any, SETTINGS)
 
@@ -42,6 +42,23 @@ describe('runCleanup', () => {
     expect(s.passwordHash).toBeNull()
     const remaining = await db.select().from(emails)
     expect(remaining).toHaveLength(1)
+  })
+
+  it('deletes unread emails older than 10 minutes and keeps read emails', async () => {
+    const unreadOld = Date.now() - 11 * 60_000
+    const unreadFresh = Date.now() - 5 * 60_000
+    const readOld = Date.now() - 11 * 60_000
+    await db.insert(emails).values([
+      makeEmail('u1', 'd@maile.uk', unreadOld),
+      { ...makeEmail('u2', 'd@maile.uk', unreadFresh) },
+      { ...makeEmail('u3', 'd@maile.uk', readOld), read: true },
+    ])
+
+    await runCleanup(db, env.EMAIL_BUCKET as any, SETTINGS)
+
+    const remaining = await db.select().from(emails)
+    const ids = remaining.map((r) => r.id).sort()
+    expect(ids).toEqual(['u2', 'u3'])
   })
 
   it('deletes entire inbox on self-destruct expiry', async () => {

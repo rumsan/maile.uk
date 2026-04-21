@@ -28,9 +28,21 @@ export async function runCleanup(
   db: DB,
   bucket: R2Bucket,
   resolvedSettings: ResolvedSettings,
+  unreadTtlMinutes = 10,
 ) {
   const now = Date.now()
   const cutoff = now - resolvedSettings.emailTtlHours * 3_600_000
+
+  const unreadCutoff = now - unreadTtlMinutes * 60_000
+  const unreadEmails = await db
+    .select({ r2Key: emails.r2Key })
+    .from(emails)
+    .where(and(eq(emails.read, false), lt(emails.receivedAt, unreadCutoff)))
+
+  if (unreadEmails.length > 0) {
+    await deleteEmailFiles(bucket, unreadEmails)
+    await db.delete(emails).where(and(eq(emails.read, false), lt(emails.receivedAt, unreadCutoff)))
+  }
 
   const oldEmails = await db
     .select({ r2Key: emails.r2Key })

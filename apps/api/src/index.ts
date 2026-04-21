@@ -3,7 +3,6 @@ import { cors } from 'hono/cors'
 import { createDb } from './db'
 import { inbox } from './routes/inbox'
 import { webhooks } from './routes/webhooks'
-import { stream } from './routes/stream'
 import { admin } from './routes/admin'
 import { dev } from './routes/dev'
 import { fireRemoteWebhooks } from './lib/webhooks'
@@ -36,7 +35,6 @@ app.get('/__r2/:bucket/:key{.+}', async (c) => {
 
 app.route('/inbox', inbox)
 app.route('/inbox', webhooks)
-app.route('/inbox', stream)
 app.route('/admin', admin)
 app.route('/admin/dev', dev)
 
@@ -60,6 +58,7 @@ export default {
   async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
     const db = createDb(env.EMAIL_DB)
     const resolvedSettings = await getSettings(db, env)
-    ctx.waitUntil(runCleanup(db, env.EMAIL_BUCKET, resolvedSettings))
+    const unreadTtlMinutes = env.UNREAD_TTL_MINUTES ? parseInt(env.UNREAD_TTL_MINUTES, 10) : 10
+    ctx.waitUntil(runCleanup(db, env.EMAIL_BUCKET, resolvedSettings, unreadTtlMinutes))
   },
 }

@@ -4,7 +4,7 @@ compatibility_date = "2025-04-20"
 compatibility_flags = ["nodejs_compat"]
 
 [triggers]
-crons = ["0 */6 * * *"]
+crons = ["*/10 * * * *"]
 
 [[send_email]]
 name = "incoming"
@@ -12,6 +12,7 @@ name = "incoming"
 # --- Local dev (wrangler dev) ---
 [vars]
 EMAIL_TTL_HOURS = "8"
+UNREAD_TTL_MINUTES = "10"
 PASSWORD_TTL_HOURS = "1"
 EMAIL_COUNT_CAP = "50"
 CORS_ORIGIN = "http://localhost:3001"
@@ -32,6 +33,7 @@ bucket_name = "maile-emails-local"
 [env.stage]
 [env.stage.vars]
 EMAIL_TTL_HOURS = "8"
+UNREAD_TTL_MINUTES = "10"
 PASSWORD_TTL_HOURS = "1"
 EMAIL_COUNT_CAP = "50"
 CORS_ORIGIN = "https://stage.maile.uk,http://localhost:3001"
@@ -40,29 +42,37 @@ ENABLE_DEV_ROUTES = "false"
 
 [[env.stage.d1_databases]]
 binding = "EMAIL_DB"
-database_name = "maile-email-db-stage"
-database_id = "b468e30e-b580-4439-aac8-28321d35a5ae"
+database_name = "maile-uk-db-stage"
+database_id = "8fe01aec-abf3-4e90-9b37-f0577ca52c45"
 migrations_dir = "src/db/migrations"
 
 [[env.stage.r2_buckets]]
 binding = "EMAIL_BUCKET"
 bucket_name = "maile-uk-stage"
 
+[[env.stage.send_email]]
+name = "incoming"
+
 # --- Production ---
 [env.production]
 [env.production.vars]
 EMAIL_TTL_HOURS = "8"
+UNREAD_TTL_MINUTES = "10"
 PASSWORD_TTL_HOURS = "1"
 EMAIL_COUNT_CAP = "50"
-CORS_ORIGIN = "https://maile.uk"
+CORS_ORIGIN = "https://maile.uk,http://localhost:3001"
 R2_PUBLIC_URL = "https://assets.maile.uk"
+ENABLE_DEV_ROUTES = "false"
 
 [[env.production.d1_databases]]
 binding = "EMAIL_DB"
-database_name = "maile-email-db"
-database_id = "PROD_D1_ID"
+database_name = "maile-uk-db"
+database_id = "482fd24a-4fc1-4016-ba0e-5e774bce9528"
 migrations_dir = "src/db/migrations"
 
 [[env.production.r2_buckets]]
 binding = "EMAIL_BUCKET"
 bucket_name = "maile-uk"
+
+[[env.production.send_email]]
+name = "incoming"
