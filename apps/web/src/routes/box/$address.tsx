@@ -56,9 +56,9 @@ function BoxLayout() {
           <Link to="/">
             <span
               style={{ fontFamily: "'Amita', cursive" }}
-              className="text-2xl font-bold"
+              className="text-3xl font-bold"
             >
-              maile
+              <span className="text-red-600">m</span>aile
             </span>
           </Link>
         </div>

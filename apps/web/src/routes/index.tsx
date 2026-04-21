@@ -36,7 +36,7 @@ function LandingPage() {
       <div className="py-24 lg:py-32">
         <div className="text-center">
           <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-6xl">
-            <span style={{ fontFamily: "'Amita', cursive" }}>maile</span>
+            <span style={{ fontFamily: "'Amita', cursive" }}><span className="text-red-600">m</span>aile</span>
           </h1>
           <p className="mt-3 text-xl text-muted-foreground">
             Disposable email addresses for developers.
