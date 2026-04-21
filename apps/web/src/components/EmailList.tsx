@@ -45,7 +45,7 @@ export function EmailList({ emails, selectedId, onSelect, isLoading }: Props) {
             <div className="flex w-full flex-col gap-1">
               <div className="flex items-center">
                 <div className="flex items-center gap-2">
-                  <div className="font-semibold truncate max-w-[160px]">{email.fromAddress}</div>
+                  <div className={cn('truncate max-w-[160px]', !email.read && 'font-semibold')}>{email.fromAddress}</div>
                   {!email.read && (
                     <span className="flex h-2 w-2 shrink-0 rounded-full bg-blue-600" />
                   )}

@@ -1,7 +1,7 @@
 const baseUrl = process.env.API_BASE_URL ?? "http://127.0.0.1:8787"
 const adminPassword = process.env.ADMIN_PASSWORD ?? "local-admin"
 const to = process.env.DEMO_TO ?? "demo@maile.uk"
-const from = process.env.DEMO_FROM ?? "sender@example.com"
+const from = process.env.DEMO_FROM ?? "Ram Shrestha <sender@example.com>"
 const subject = process.env.DEMO_SUBJECT ?? "Local demo email"
 
 const payload = {
